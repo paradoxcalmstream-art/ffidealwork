@@ -1,0 +1,90 @@
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Создание заказа</h3>
+      <button type="button" class="modal-close" id="closeOrderModal" aria-label="Закрыть модальное окно">
+        <span class="modal-close__icon" aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="createOrderForm">
+        <input type="hidden" name="schedule_id" id="orderScheduleId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Город</label>
+            <input type="text" name="city" id="orderCity" readonly>
+          </div>
+          <div class="form-group">
+            <label>Склад</label>
+            <input type="text" name="warehouse" id="orderWarehouse" readonly>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>ИП/Компания</label>
+            <input type="text" name="company_name" id="orderCompanyName" required>
+          </div>
+          <div class="form-group">
+            <label>Магазин</label>
+            <input type="text" name="store_name" id="orderStoreName" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Тип упаковки</label>
+          <div class="radio-group">
+            <label class="radio-item">
+              <input type="radio" name="packaging_type" value="box" checked>
+              <span>Коробка</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="packaging_type" value="pallet">
+              <span>Паллета</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Товары</label>
+          <div id="itemsContainer">
+            <div class="item-row">
+              <input type="text" class="item-barcode" placeholder="Штрихкод" required>
+              <input type="number" class="item-qty" min="1" value="1" required>
+              <button type="button" class="remove-item">&times;</button>
+            </div>
+          </div>
+          <button type="button" id="addItemBtn">Добавить товар</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Количество</label>
+            <input type="number" name="quantity" min="1" value="1" required>
+          </div>
+          <div class="form-group">
+            <label>Расчетная стоимость</label>
+            <input type="text" name="cost" id="orderCost" readonly>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Маркетплейсы</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item">
+              <input type="checkbox" name="marketplace_wildberries" value="1" checked>
+              <span>Wildberries</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="marketplace_ozon" value="1">
+              <span>Ozon</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Комментарий</label>
+          <textarea name="comment" rows="3" placeholder="Дополнительные пожелания по заказу"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-check"></i>
+          Создать заказ
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

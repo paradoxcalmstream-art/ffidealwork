@@ -1,0 +1,31 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#grad1)"/>
+
+  <!-- Warehouse/Box Icon -->
+  <g transform="translate(250, 150)">
+    <!-- Main box -->
+    <rect x="50" y="100" width="200" height="180" fill="#fff" opacity="0.2" stroke="#fff" stroke-width="3"/>
+    <polygon points="50,100 150,50 350,50 250,100" fill="#fff" opacity="0.3" stroke="#fff" stroke-width="3"/>
+    <polygon points="250,100 350,50 350,230 250,280" fill="#fff" opacity="0.25" stroke="#fff" stroke-width="3"/>
+
+    <!-- Stack of boxes -->
+    <rect x="100" y="50" width="80" height="80" fill="#fff" opacity="0.15" stroke="#fff" stroke-width="2"/>
+    <rect x="200" y="50" width="80" height="80" fill="#fff" opacity="0.15" stroke="#fff" stroke-width="2"/>
+
+    <!-- Delivery truck -->
+    <g transform="translate(20, 250)">
+      <rect x="0" y="20" width="120" height="60" fill="#fff" opacity="0.3" rx="5"/>
+      <rect x="120" y="0" width="80" height="80" fill="#fff" opacity="0.25" rx="5"/>
+      <circle cx="40" cy="90" r="15" fill="#fff" opacity="0.4"/>
+      <circle cx="160" cy="90" r="15" fill="#fff" opacity="0.4"/>
+    </g>
+  </g>
+
+  <text x="400" y="500" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#fff" text-anchor="middle" opacity="0.9">Логистика и доставка</text>
+</svg>

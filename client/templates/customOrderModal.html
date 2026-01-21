@@ -1,0 +1,217 @@
+<div class="request-modal">
+  <header class="modal-header-with-close">
+    <h2 class="request-modal__title">Оформление заявки</h2>
+    <button type="button" class="modal-close-btn" data-close-modal aria-label="Закрыть форму">&times;</button>
+  </header>
+  <section class="modal-body request-modal__body">
+    <div class="section-container modal-section request-modal__content">
+      <form id="dataForm" enctype="multipart/form-data">
+
+        <input type="hidden" name="schedule_id" id="formScheduleId" value="">
+        <input type="hidden" name="accept_date" id="acceptDateField" value="">
+        <input type="hidden" name="delivery_date" id="deliveryDateField" value="">
+        <input type="hidden" name="date_of_delivery" id="deliveryDateAlias" value="">
+        <input type="hidden" name="accept_time" id="acceptTimeField" value="">
+        <input type="hidden" name="timeslot" id="timeslotField" value="">
+        <input type="hidden" name="direction" id="directionField" value="">
+
+        <div class="request-modal__summary">
+          <div class="modal-row request-modal__summary-row">
+            <span class="modal-label">Направление:</span>
+            <span class="modal-value" id="legacyDirection">—</span>
+          </div>
+
+          <div class="modal-row request-modal__summary-row">
+            <span class="modal-label">Выезд → Сдача:</span>
+            <span class="modal-value" id="legacyDates">—</span>
+          </div>
+
+          <div class="modal-row request-modal__summary-row">
+            <span class="modal-label">Тайм-слот:</span>
+            <span class="modal-value" id="legacyTimeslot">—</span>
+          </div>
+        </div>
+
+        <div class="request-modal__selection" aria-live="polite">
+          <div class="request-modal__selection-info">
+            <div class="request-modal__selection-item">
+              <span class="request-modal__selection-label">Маркетплейс</span>
+              <span class="request-modal__selection-value" id="legacyMarketplace">—</span>
+            </div>
+            <div class="request-modal__selection-item">
+              <span class="request-modal__selection-label">Склад</span>
+              <span class="request-modal__selection-value" id="legacyWarehouse">—</span>
+            </div>
+          </div>
+          <button type="button" class="request-modal__selection-change" data-action="change-marketplace" aria-label="Изменить маркетплейс и склад">
+            Изменить
+          </button>
+        </div>
+        <input type="hidden" id="cityField" name="city" value="">
+        <input type="hidden" id="warehouses" name="warehouses" value="">
+        <input type="hidden" id="driver_name" name="driver_name" value="">
+        <input type="hidden" id="driver_phone" name="driver_phone" value="">
+        <input type="hidden" id="car_number" name="car_number" value="">
+        <input type="hidden" id="car_brand" name="car_brand" value="">
+        <input type="hidden" id="sender" name="sender" value="">
+
+        <div id="cityDependentFields" class="request-form__city-dependent">
+          <div class="form-group request-form__group">
+            <label class="section-label">Тип упаковки:</label>
+            <div class="request-modal__option-group request-form__radio-row">
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="packaging_type" value="Box" checked>
+                <span class="request-form__option-label">Коробка</span>
+              </label>
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="packaging_type" value="Pallet">
+                <span class="request-form__option-label">Паллета</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group request-form__group">
+            <label for="boxes">Количество:</label>
+            <input type="number" id="boxes" name="boxes" min="1" required>
+          </div>
+
+          <div id="palletInputBlock" class="form-group request-form__group request-modal__custom-box request-form__pallet-group request-form__hidden">
+            <label>Параметры палет:</label>
+            <div id="palletFields" class="request-modal__pallet-fields request-form__pallet-grid"></div>
+            <p id="palletWarning" class="request-modal__warning request-form__warning form-error text-danger request-form__hidden">Максимум 20 палет</p>
+          </div>
+
+          <div class="form-group request-form__group" id="boxTypeBlock">
+            <label class="section-label">Тип коробки:</label>
+            <div class="request-modal__option-group request-form__radio-row">
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="box_type" value="standard" checked>
+                <span class="request-form__option-label">Стандарт (60×40×40)</span>
+              </label>
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="box_type" value="custom">
+                <span class="request-form__option-label">Свои размеры</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group request-form__group request-form__box-dimensions" id="boxSizeBlock">
+            <label>Габариты одной коробки (см):</label>
+            <div class="request-modal__dimensions request-form__dimensions">
+              <input type="number" id="box_length" name="box_length" placeholder="Например, 60" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+              <input type="number" id="box_width" name="box_width" placeholder="Например, 40" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+              <input type="number" id="box_height" name="box_height" placeholder="Например, 30" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+            </div>
+          </div>
+
+          <div class="form-group request-form__group request-modal__custom-box request-form__custom-box request-form__hidden" id="customBoxFieldsBlock">
+            <label>Свои группы коробов:</label>
+            <p class="request-modal__hint">Одна группа = коробки одного размера. Сначала укажите размеры, затем количество.</p>
+
+            <div id="customBoxWizard" class="request-form__wizard">
+              <div class="wizard-step" data-step="1">
+                <div class="request-modal__dimensions request-form__dimensions">
+                  <input type="number" id="wizard_box_length" placeholder="Длина, см" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+                  <input type="number" id="wizard_box_width"  placeholder="Ширина, см" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+                  <input type="number" id="wizard_box_height" placeholder="Высота, см" min="1" step="0.1" class="request-modal__dimension-input request-form__dimension-input">
+                </div>
+                <button type="button" id="wizardNextBtn" class="secondary-button">Далее</button>
+              </div>
+
+              <div class="wizard-step request-form__hidden" data-step="2">
+                <label class="request-modal__box-field request-form__box-field">
+                  <span class="request-form__box-field-title">Сколько коробок такого размера?</span>
+                  <input type="number" id="wizard_box_count" min="1" step="1" class="request-modal__dimension-input request-form__dimension-input">
+                </label>
+                <div class="wizard-actions">
+                  <button type="button" id="wizardBackBtn" class="ghost-button">Назад</button>
+                  <button type="button" id="wizardAddBtn" class="primary-button">Добавить группу</button>
+                </div>
+              </div>
+
+              <div id="wizardAfter" class="wizard-after request-form__hidden">
+                <button type="button" id="wizardAddMoreBtn" class="ghost-button">Добавить ещё размер</button>
+              </div>
+            </div>
+
+            <input type="hidden" id="customBoxGroupCount" name="custom_box_group_count">
+            <div class="request-form__group-counter" id="customBoxGroupCounter" aria-live="polite">
+              <svg class="request-form__group-counter-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C18 14.17 13.33 13 11 13Zm8 0c-.29 0-.62.02-.97.05C19.18 14.1 21 15.36 21 16.5V19h3v-2.5c0-2.33-4.67-3.5-7-3.5Z" fill="currentColor"/>
+              </svg>
+              <span class="request-form__group-counter-label">Группы:</span>
+              <span class="request-form__group-counter-value" id="customBoxGroupCountDisplay">0</span>
+            </div>
+            <div id="customBoxFields" class="request-modal__custom-fields request-form__custom-fields"></div>
+            <p id="customBoxWarning" class="request-modal__warning request-form__warning form-error text-danger request-form__hidden">Сумма количеств в группах не должна превышать общее количество коробов</p>
+          </div>
+
+          <div class="form-group request-form__group request-form__summary"><label>Общий объём:</label><span id="box_volume" class="request-form__summary-value">—</span></div>
+          <div class="form-group request-form__group request-form__summary"><label>Тариф:</label><span id="tariff_rate" class="request-form__summary-value">—</span></div>
+          <div class="form-group request-form__group"><label for="payment">Сумма оплаты:</label>
+            <input type="number" id="payment" name="payment" readonly>
+          </div>
+
+          <div class="form-group request-form__group">
+            <div class="request-modal__option-group request-form__radio-row">
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="payment_type" value="cash" checked>
+                <span class="request-form__option-label">Наличные</span>
+              </label>
+              <label class="request-modal__option request-form__option">
+                <input type="radio" class="form-radio" name="payment_type" value="sbp">
+                <span class="request-form__option-label">СБП (Онлайн)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group request-form__group request-form__checkbox">
+            <label class="form-switch request-form__switch">
+              <input type="checkbox" id="pickupCheckbox" name="pickup_checkbox" class="form-switch__input">
+              <span class="form-switch__control" aria-hidden="true"></span>
+              <span class="form-switch__label">Забрать груз с адреса отправителя</span>
+            </label>
+          </div>
+
+          <div id="pickupAddressFields" class="request-modal__pickup request-form__pickup request-form__hidden">
+            <div class="request-card">
+              <div class="request-card__body">
+                <div id="pickupMap" class="request-card__map request-modal__map request-form__map"></div>
+
+                <input type="hidden" id="pickupLat" name="pickup_lat">
+                <input type="hidden" id="pickupLng" name="pickup_lng">
+
+                <div class="request-card__field">
+                  <label for="clientPhone" class="request-card__label request-modal__pickup-label request-form__pickup-label">Номер для связи:</label>
+                  <input type="tel" id="clientPhone" name="client_phone" placeholder="+7 (999) 123-45-67" class="request-card__input request-modal__pickup-phone request-form__pickup-input">
+                </div>
+
+                <div id="routeBlock" class="request-card__route request-modal__route request-form__route request-form__hidden">
+                  <span class="request-card__route-label request-modal__route-label request-form__route-label">Ссылка для навигатора:</span>
+                  <div class="request-card__routes request-modal__route-links request-form__route-links">
+                    <div class="request-card__route-group">
+                      <a id="routeLinkYandex" href="#" target="_blank" class="link-button request-card__link request-modal__route-link request-form__route-link"></a>
+                      <button type="button" id="routeCopyBtn" class="ghost-button request-card__copy request-modal__route-copy request-form__route-copy">Копировать</button>
+                    </div>
+                    <a id="routeLinkGoogle" href="#" target="_blank" class="link-button request-card__link request-modal__route-link request-form__route-link"></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group request-form__group">
+            <label for="comment">Комментарий:</label>
+            <textarea id="comment" name="comment" rows="3" placeholder="Введите комментарий"></textarea>
+          </div>
+          <div class="modal-actions request-form__actions">
+            <button type="submit" class="primary-button request-form__submit">
+              <span class="button__label">Отправить</span>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p id="status" class="request-form__status"></p>
+    </div>
+  </section>
+</div>

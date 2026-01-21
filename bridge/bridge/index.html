@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Отправка на ПК</title>
+<style>
+  body{font:16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; max-width:720px; margin:40px auto; padding:0 16px}
+  textarea{width:100%; height:140px}
+  button{padding:10px 16px; font-weight:600; cursor:pointer}
+  .status{margin-top:10px; white-space:pre-wrap}
+</style>
+
+<h2>Отправить сообщение на ПК</h2>
+<p>Введите любой текст и нажмите кнопку — ПК заберёт сообщение автоматически.</p>
+
+<textarea id="msg" placeholder="Введите текст для ПК..."></textarea><br><br>
+<button id="send">Отправить</button>
+<div class="status" id="status"></div>
+
+<script>
+document.getElementById('send').addEventListener('click', async () => {
+  const text = document.getElementById('msg').value.trim();
+  const st = document.getElementById('status');
+  if (!text) { st.textContent = 'Введите текст.'; return; }
+
+  st.textContent = 'Отправляю...';
+  try {
+    const res = await fetch('send.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+      body: 'text=' + encodeURIComponent(text)
+    });
+    const data = await res.json();
+    st.textContent = data.status === 'ok' ? 'Отправлено.' : ('Ошибка: ' + JSON.stringify(data));
+    if (data.status === 'ok') document.getElementById('msg').value = '';
+  } catch (e) {
+    st.textContent = 'Ошибка сети: ' + e;
+  }
+});
+</script>

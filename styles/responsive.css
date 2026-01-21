@@ -1,0 +1,305 @@
+/* === responsive.css === */
+/* ✅ Базовая мобильная адаптация + мобильная панель */
+
+/* 🧱 Глобально скрываем мобильные элементы на десктопе */
+.mobile-tab-bar,
+.mobile-profile-menu {
+    display: none;
+}
+
+/* === Модалка и адаптация контейнеров === */
+@media (max-width: 768px) {
+    .navigation {
+        display: none !important;
+    }
+
+    #requestModal .modal-content {
+        width: 100vw !important;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .modal-tabs .tab-content > .section-container,
+    .modal-tabs .tab-content > .processing-container {
+        border-radius: 0;
+        padding: 16px;
+    }
+
+    .section-container {
+        padding: 10px;
+        margin: 0;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        padding: 6px 0;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100% !important;
+        font-size: 16px;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    button:not(.close-button),
+    .icon-button {
+        font-size: 16px;
+        padding: 12px;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    table {
+        width: 100%;
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .order-card,
+    .modal-content {
+        width: 100% !important;
+        padding: 10px;
+    }
+
+    .order-qr-block {
+        text-align: center;
+        margin: 10px 0;
+    }
+
+    .tab-header {
+        flex-direction: column;
+    }
+
+    .tab-button {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+
+    .modal-body {
+        padding: 10px;
+    }
+
+    /* 🌐 Мобильная панель */
+    .mobile-tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: auto;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.98);
+        border-top: 1px solid rgba(226, 232, 240, 0.8);
+        backdrop-filter: blur(20px);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        gap: 4px;
+        z-index: 1000;
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .mobile-tab-bar button {
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: #64748b;
+        min-width: 52px;
+        min-height: 52px;
+        padding: 8px;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        touch-action: manipulation;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        position: relative;
+    }
+
+    .mobile-tab-bar button:focus {
+        outline: none;
+    }
+
+    .mobile-tab-bar button:active {
+        transform: scale(0.92);
+        background-color: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+    }
+
+    .mobile-tab-bar button.active {
+        color: #4f46e5;
+        background-color: rgba(79, 70, 229, 0.08);
+    }
+
+    .mobile-tab-bar button.active::after {
+        content: '';
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 3px;
+        background: #4f46e5;
+        border-radius: 999px;
+    }
+
+    .mobile-profile-menu {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.18);
+        z-index: 1001;
+        padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        backdrop-filter: blur(20px);
+        animation: profile-menu-fade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .mobile-profile-menu.visible {
+        display: flex;
+    }
+
+    .mobile-profile-menu button,
+    .mobile-profile-menu a {
+        padding: 14px 16px;
+        min-height: 52px;
+        text-align: left;
+        background: rgba(248, 250, 252, 0.6);
+        border: none;
+        font-size: 15px;
+        color: #1e293b;
+        text-decoration: none;
+        width: 100%;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+    }
+
+    .mobile-profile-menu button:active,
+    .mobile-profile-menu a:active {
+        background-color: rgba(79, 70, 229, 0.1);
+        transform: scale(0.98);
+    }
+
+    @keyframes mobile-bar-rise {
+        from {
+            transform: translateY(10px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes profile-menu-fade {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Backdrop для мобильного меню */
+    body.mobile-menu-open::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        z-index: 999;
+        animation: backdrop-fade 0.3s ease;
+    }
+
+    @keyframes backdrop-fade {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    body.mobile-menu-open {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-tabs .tab-content > .section-container,
+    .modal-tabs .tab-content > .processing-container {
+        padding: 12px;
+    }
+
+    .modal-overlay {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .qr-code {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        margin: 0 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-tab-bar,
+    .mobile-profile-menu,
+    .mobile-tab-bar button {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ✅ Генерация палет — адаптивный дизайн */
+.pallet-item {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 12px;
+    background-color: #f9f9f9;
+}
+
+.pallet-item-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.pallet-fields {
+    display: flex;
+    gap: 10px;
+}
+
+.pallet-fields input {
+    flex: 1;
+    min-width: 0;
+}
