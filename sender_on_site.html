@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Send text to PC</title>
+</head>
+<body>
+  <h3>Отправить текст на ПК</h3>
+  <textarea id="msg" rows="6" cols="60">Пример текста</textarea><br>
+  <input id="target" placeholder="http://IP:PORT/receive" size="40" value="http://YOUR_PC_IP:5000/receive" />
+  <button id="send">Отправить</button>
+  <div id="status"></div>
+
+  <script>
+    const TOKEN = "MySecretToken123!"; // тот же токен
+    document.getElementById("send").addEventListener("click", async () => {
+      const text = document.getElementById("msg").value;
+      const url = document.getElementById("target").value.trim();
+
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + TOKEN,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await resp.json();
+        document.getElementById("status").innerText = `Ответ: ${resp.status} ${JSON.stringify(data)}`;
+      } catch (err) {
+        document.getElementById("status").innerText = "Ошибка: " + err;
+      }
+    });
+  </script>
+</body>
+</html>

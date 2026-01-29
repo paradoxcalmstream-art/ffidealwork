@@ -1,0 +1,15 @@
+# Обеспечиваем прямую раздачу статики для файлов административного интерфейса.
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/javascript .js
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=3600"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+Options -Indexes

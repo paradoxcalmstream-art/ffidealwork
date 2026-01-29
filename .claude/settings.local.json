@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -l:*)",
+      "Bash(cat:*)",
+      "Bash(curl:*)",
+      "Bash(powershell -Command \"Get-Content -Path ''F:\\\\rezevr\\\\РАБОЧАЯ ВЕРСИЯ НЕ ТРОГАТЬ\\\\ffideal\\\\forgot_password.php'' -Encoding Byte -TotalCount 10 | ForEach-Object { ''{0:X2}'' -f $_}\")",
+      "Bash(xxd:*)",
+      "Bash(where:*)",
+      "Bash(tr:*)",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,60 @@
+# ===========================================
+# .gitignore для ffideal
+# НЕ заливать на GitHub (секреты, логи и т.д.)
+# ===========================================
+
+# ---- СЕКРЕТЫ И ПАРОЛИ ----
+.env
+*.env.local
+.env.production
+.env.*.local
+
+# ---- ЛОГИ ----
+*.log
+logs/
+/error_log
+/access_log
+
+# ---- ЗАГРУЖЕННЫЕ ФАЙЛЫ ПОЛЬЗОВАТЕЛЕЙ ----
+/uploads/*
+!/uploads/.gitkeep
+/files/*
+!/files/.gitkeep
+
+# ---- КЭШИ ----
+/cache/*
+!/cache/.gitkeep
+*.cache
+.phpunit.result.cache
+
+# ---- IDE И РЕДАКТОРЫ ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---- ЗАВИСИМОСТИ ----
+/vendor/
+/node_modules/
+
+# ---- DOCKER (локальные данные) ----
+/docker/mysql_data/
+/docker/logs/
+
+# ---- GIT MANAGER (служебные файлы) ----
+git_manager_key
+git_manager_key.pub
+CHANGELOG.json
+
+# ---- ВРЕМЕННЫЕ ФАЙЛЫ ----
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# ---- PHP ----
+/composer.lock

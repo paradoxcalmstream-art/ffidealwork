@@ -1,0 +1,231 @@
+ЗАДАНИЕ: Интеграция оплат Точка (СБП) с обновлением статуса payment_status в таблице orders
+
+ЦЕЛЬ:
+Сделать так, чтобы после оплаты по платёжной ссылке Точка Банк статус оплаты автоматически попадал в таблицу `orders` в колонку `payment_status` (значение «оплачен»).
+
+ОБЩАЯ ЛОГИКА:
+1. При создании платёжной ссылки в Точка передавать ID заказа в поле `paymentLinkId`.
+2. Периодически (cron или по кнопке в админке) получать список успешно оплаченных операций через API Точка (Get Payment Operation List).
+3. По каждому платежу находить order_id (из paymentLinkId) и обновлять `orders.payment_status = 'оплачен'`.
+
+ШАГ 1. ДОРАБОТАТЬ tochka_api.php (создание платёжной ссылки)
+
+1. В файле `tochka_api.php` найти функцию:
+   generate_acquiring_payment_with_receipt(float $amount, string $purpose, string $successUrl, string $failUrl): array
+
+2. Изменить сигнатуру, добавив 5-й параметр — ID заказа (может быть null):
+
+   function generate_acquiring_payment_with_receipt(
+       float $amount,
+       string $purpose,
+       string $successUrl,
+       string $failUrl,
+       ?string $paymentLinkId = null
+   ): array
+
+3. Внутри функции, после формирования массива $requestData, добавить проброс paymentLinkId:
+
+   $requestData = [
+       'Data' => [
+           'customerCode'     => $customerCode,
+           'amount'           => $normalizedAmount,
+           'currency'         => 'RUB',
+           'paymentMode'      => ['sbp'],
+           'purpose'          => $itemName,
+           'merchantId'       => $acquiringMerchantId,
+           'redirectUrl'      => $successUrl,
+           'failRedirectUrl'  => $failUrl,
+           'preAuthorization' => false,
+           'ttl'              => 600,
+           'taxSystemCode'    => $taxSystemValue,
+           'Client'           => [
+               'name'  => $clientNameValue,
+               'email' => $clientEmailValue,
+               'phone' => $clientPhoneValue,
+           ],
+       ],
+   ];
+
+   if ($paymentLinkId !== null && $paymentLinkId !== '') {
+       $requestData['Data']['paymentLinkId'] = (string)$paymentLinkId;
+   }
+
+4. Все старые вызовы функции с 4 аргументами НЕ ломаем, новый параметр имеет значение по умолчанию `null`.
+
+5. Там, где создаётся заказ и платёжная ссылка (когда уже есть $orderId и сумма), вызывать функцию так:
+
+   $result = generate_acquiring_payment_with_receipt(
+       $amount,                          // сумма заказа
+       $purpose,                         // назначение платежа (например, "Оплата заказа №{$orderId}")
+       $successUrl,                      // URL успешной оплаты
+       $failUrl,                         // URL при ошибке
+       (string)$orderId                  // paymentLinkId == ID заказа
+   );
+
+   $paymentLink = $result['payment_link'] ?? '';
+
+Смысл: в Точку в каждую платёжную ссылку уходит твой номер заказа через поле `paymentLinkId`. Потом в ответе Get Payment Operation List этот ID вернётся, и по нему можно сопоставить платежи с заказами.
+
+
+ШАГ 2. СОЗДАТЬ СКРИПТ СИНХРОНИЗАЦИИ payment_status
+
+Создать файл, например:
+   tochka/sync_tochka_payments_to_orders.php
+
+Пример содержимого (упрощённый шаблон, адаптировать под свой проект):
+
+   <?php
+   session_start();
+   header('Content-Type: application/json; charset=utf-8');
+
+   require_once __DIR__ . '/../db_connection.php';
+   require_once __DIR__ . '/../tochka_api.php';
+
+   // При необходимости добавить проверку роли (admin)
+   // requireRole(['admin']);
+
+   try {
+       global $conn;
+       if (!$conn instanceof mysqli) {
+           throw new Exception('Нет подключения к базе данных');
+       }
+
+       // Определяем, по какому полю искать заказ: order_id или id
+       $orderIdColumn = null;
+       $res = $conn->query("SHOW COLUMNS FROM `orders` LIKE 'order_id'");
+       if ($res && $res->num_rows > 0) {
+           $orderIdColumn = 'order_id';
+       } else {
+           $res = $conn->query("SHOW COLUMNS FROM `orders` LIKE 'id'");
+           if ($res && $res->num_rows > 0) {
+               $orderIdColumn = 'id';
+           }
+       }
+       if ($orderIdColumn === null) {
+           throw new Exception('Не найдено поле order_id или id в таблице orders');
+       }
+
+       // Период (по умолчанию последние 3 дня)
+       $fromDate = $_GET['fromDate'] ?? date('Y-m-d', strtotime('-3 days'));
+       $toDate   = $_GET['toDate']   ?? date('Y-m-d');
+
+       $status   = 'APPROVED';
+       $page     = null;
+       $perPage  = null;
+
+       // Вызов Tochka API: список успешно оплаченных операций
+       $apiResponse = tochka_get_payment_operation_list($fromDate, $toDate, $status, $page, $perPage);
+
+       if (!is_array($apiResponse) || !isset($apiResponse['Data'])) {
+           throw new Exception('Некорректный ответ от Tochka API');
+       }
+
+       $data = $apiResponse['Data'];
+       $operations = [];
+       if (isset($data['operations']) && is_array($data['operations'])) {
+           $operations = $data['operations'];
+       } elseif (isset($data['Operations']) && is_array($data['Operations'])) {
+           $operations = $data['Operations'];
+       }
+
+       if (empty($operations)) {
+           echo json_encode([
+               'success'           => true,
+               'updated_orders'    => 0,
+               'total_operations'  => 0,
+               'message'           => 'Нет операций для обработки'
+           ], JSON_UNESCAPED_UNICODE);
+           exit;
+       }
+
+       $updateStmt = $conn->prepare("UPDATE `orders` SET `payment_status` = 'оплачен' WHERE `$orderIdColumn` = ?");
+       if (!$updateStmt) {
+           throw new Exception('Ошибка подготовки UPDATE: ' . $conn->error);
+       }
+
+       $updatedOrders = 0;
+       $skipped = [];
+
+       foreach ($operations as $op) {
+           $paymentLinkId = $op['paymentLinkId'] ?? null;
+           $opStatus      = $op['status'] ?? '';
+
+           if ($opStatus !== 'APPROVED') {
+               continue;
+           }
+
+           // Если нет paymentLinkId, можно попробовать достать ID из purpose (опционально)
+           if (empty($paymentLinkId) && !empty($op['purpose'])) {
+               if (preg_match('/№\s*(\d+)/u', $op['purpose'], $m)) {
+                   $paymentLinkId = $m[1];
+               }
+           }
+
+           if (empty($paymentLinkId)) {
+               $skipped[] = [
+                   'operationId'   => $op['operationId'] ?? null,
+                   'status'        => $opStatus,
+                   'purpose'       => $op['purpose'] ?? null,
+                   'paymentLinkId' => null,
+               ];
+               continue;
+           }
+
+           $orderId = (int)$paymentLinkId;
+           if ($orderId <= 0) {
+               $skipped[] = [
+                   'operationId'   => $op['operationId'] ?? null,
+                   'status'        => $opStatus,
+                   'purpose'       => $op['purpose'] ?? null,
+                   'paymentLinkId' => $paymentLinkId,
+               ];
+               continue;
+           }
+
+           $updateStmt->bind_param('i', $orderId);
+           $updateStmt->execute();
+
+           if ($updateStmt->affected_rows > 0) {
+               $updatedOrders++;
+           } else {
+               $skipped[] = [
+                   'operationId'   => $op['operationId'] ?? null,
+                   'status'        => $opStatus,
+                   'purpose'       => $op['purpose'] ?? null,
+                   'paymentLinkId' => $paymentLinkId,
+                   'note'          => 'order not found or already updated',
+               ];
+           }
+       }
+
+       $updateStmt->close();
+
+       echo json_encode([
+           'success'           => true,
+           'updated_orders'    => $updatedOrders,
+           'total_operations'  => count($operations),
+           'skipped'           => $skipped,
+           'fromDate'          => $fromDate,
+           'toDate'            => $toDate,
+       ], JSON_UNESCAPED_UNICODE);
+
+   } catch (Exception $e) {
+       http_response_code(500);
+       echo json_encode([
+           'success' => false,
+           'message' => 'Ошибка: ' . $e->getMessage(),
+       ], JSON_UNESCAPED_UNICODE);
+   }
+
+ИНТЕГРАЦИЯ:
+
+1. Положить файл `sync_tochka_payments_to_orders.php` в папку `tochka/` (или другую, но не забыть путь в fetch/cron).
+2. Убедиться, что в таблице `orders` есть колонка `payment_status` (тип VARCHAR) и по умолчанию там, например, 'не оплачен'.
+3. В местах создания платёжной ссылки обязательно передавать в `generate_acquiring_payment_with_receipt` ID заказа как `paymentLinkId`.
+4. Для автоматизации:
+   - Либо повесить cron (каждые N минут) на вызов этого скрипта (упрощённый вариант без сессии).
+   - Либо сделать кнопку в админке «Синхронизировать оплаты», которая делает fetch на `tochka/sync_tochka_payments_to_orders.php` и показывает JSON-результат.
+
+После этого:
+- Все успешные операции Точки со статусом APPROVED, у которых есть `paymentLinkId`, будут автоматически обновлять `orders.payment_status` на «оплачен».
+- В клиентской и админской части можно отображать статус оплаты, опираясь на поле `payment_status` таблицы `orders`.

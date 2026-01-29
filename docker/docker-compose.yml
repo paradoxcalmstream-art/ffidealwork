@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # Nginx - веб-сервер
+  nginx:
+    image: nginx:latest
+    container_name: ffideal_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../:/var/www/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - php
+    networks:
+      - ffideal_network
+    restart: unless-stopped
+
+  # PHP-FPM 8.2
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: ffideal_php
+    volumes:
+      - ../:/var/www/html
+      - ./php/php.ini:/usr/local/etc/php/php.ini:ro
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=${DB_NAME:-ffideal}
+      - DB_USER=${DB_USER:-ffideal_user}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - TG_DRIVER_TOKEN=${TG_DRIVER_TOKEN}
+      - TG_AUTH_TOKEN=${TG_AUTH_TOKEN}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_DEBUG=${APP_DEBUG:-false}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ffideal_network
+    restart: unless-stopped
+
+  # MySQL 8.0
+  mysql:
+    image: mysql:8.0
+    container_name: ffideal_mysql
+    # НЕ публикуем порт 3306 наружу - доступ только из Docker-сети
+    # ports:
+    #   - "3306:3306"  # ЗАКОММЕНТИРОВАНО для безопасности
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME:-ffideal}
+      - MYSQL_USER=${DB_USER:-ffideal_user}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ffideal_network
+    restart: unless-stopped
+
+networks:
+  ffideal_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
